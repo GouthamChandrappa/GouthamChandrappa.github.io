@@ -1,0 +1,58 @@
+{
+  "slug": "balloon-constellation", "name": "Balloon Constellation", "shape": "globe", "color": "#1746B0",
+  "repo": "https://github.com/GouthamChandrappa/balloon_constellation", "repoNote": "",
+  "status": "Runs locally as a Flask application.",
+  "tagline": "Tracks a global fleet of weather balloons and suggests where to launch next.",
+  "highlight": "1,000 balloons mapped, each with a 24-hour path",
+  "tech": "Flask, Pandas, Leaflet, OpenAI",
+  "caption": "An illustrative constellation. Move across the globe to turn it.",
+  "concept": ["A mission planner for the weather balloons flown by WindBorne Systems. It pulls their public position feed, draws every balloon and its last 24 hours on a map, and lets you ask questions about the fleet in plain language."],
+  "problem": ["Balloons go where the wind takes them, so coverage is always changing. An operator needs to see where the gaps are, which balloons are behaving oddly, and where a new launch would help most.", "The live feed is not clean. Records can be missing, malformed or out of range, and one bad entry should not take down the map."],
+  "stack": [
+    { "group": "Backend", "items": ["Python", "Flask", "Pandas", "NumPy", "Gunicorn"] },
+    { "group": "Frontend", "items": ["Leaflet", "JavaScript", "OpenStreetMap"] },
+    { "group": "Analysis", "items": ["OpenAI API", "GPT-3.5 Turbo"] }
+  ],
+  "architecture": {
+    "intro": "Raw positions are cleaned once, then feed both the map and the language model.",
+    "stages": [
+      { "name": "Source", "nodes": [
+        { "id": "feed", "name": "Position feed", "tech": "24 JSON files", "detail": "One public file per hour, from now back to 23 hours ago. Each entry is a latitude, longitude and altitude." } ] },
+      { "name": "Processing", "nodes": [
+        { "id": "fetch", "name": "Fetcher", "tech": "Requests, Pandas", "detail": "Downloads each hour, drops malformed records and impossible coordinates, and carries on if an hour is unavailable." },
+        { "id": "traj", "name": "Trajectories", "tech": "Pandas", "detail": "Groups positions by balloon and orders them in time to form a path." },
+        { "id": "summary", "name": "Fleet summary", "tech": "Pandas", "detail": "Counts by hemisphere, polar and tropical region, plus the altitude range. Short enough to fit in a prompt." } ] },
+      { "name": "Application", "nodes": [
+        { "id": "flask", "name": "API", "tech": "Flask", "detail": "Six JSON endpoints for positions, trajectories, questions, insights, anomalies and launch advice." },
+        { "id": "llm", "name": "Analyst", "tech": "OpenAI", "detail": "Answers from the summary with a different role for each task. General results are cached for five minutes." } ] },
+      { "name": "Interface", "nodes": [
+        { "id": "map", "name": "Map", "tech": "Leaflet", "detail": "Balloon positions, a time selector and paths, with one consistent color per balloon." },
+        { "id": "panel", "name": "Analysis panel", "tech": "JavaScript", "detail": "Buttons for the common analyses and a box for your own question." } ] }
+    ],
+    "trace": [
+      { "node": "feed", "text": "The application requests up to 24 hourly files." },
+      { "node": "fetch", "text": "Bad records are discarded and good ones are given a balloon id and time." },
+      { "node": "traj", "text": "Positions are joined into a path for each balloon." },
+      { "node": "map", "text": "The map draws positions and paths." },
+      { "node": "summary", "text": "For a question, the fleet is reduced to a short statistical summary." },
+      { "node": "llm", "text": "The model answers using that summary, for example with two or three launch locations and the reasons." },
+      { "node": "panel", "text": "The answer appears beside the map." }
+    ]
+  },
+  "details": [
+    { "title": "Built for bad data", "body": "Entries need exactly three values, latitude within 90 degrees and longitude within 180. Anything else is skipped, and a failed hour returns an empty list instead of an error." },
+    { "title": "Summaries instead of raw data", "body": "Sending every position to a language model would be slow and costly. The model gets counts and ranges, which is enough for questions about coverage." },
+    { "title": "Three analyst roles", "body": "Anomaly detection, launch advice and open questions each have their own system prompt, so answers stay on task." },
+    { "title": "Fewer paid calls", "body": "Insights, anomalies and launch advice are cached for five minutes, since the feed only changes hourly." }
+  ],
+  "results": {
+    "intro": "A working planner with the full loop from live feed to recommendation.",
+    "metrics": [
+      { "value": "24 hours", "label": "of history for every balloon" },
+      { "value": "4", "label": "kinds of analysis: insights, anomalies, launch advice and open questions" },
+      { "value": "1,000", "label": "balloons tracked at once in the recorded demo" },
+      { "value": "", "label": "average response time" }
+    ]
+  },
+  "media": [ { "video": "balloon-demo.mp4", "poster": "balloon-demo.webp", "w": 1194, "h": 570, "alt": "Screen recording of the mission planner: map of balloons, trajectories and analysis", "caption": "Demo recording: map, trajectories and analysis.", "wide": true } ]
+}

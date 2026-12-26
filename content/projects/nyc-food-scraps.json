@@ -1,0 +1,56 @@
+{
+  "slug": "nyc-food-scraps", "name": "NYC Food Scrap Finder", "shape": "nyc", "color": "#2C6531",
+  "repo": "https://github.com/GouthamChandrappa/new-york-food-scrap-dropoff-sites-chatbot", "repoNote": "",
+  "status": "Jupyter notebook.",
+  "tagline": "Tells New Yorkers where to compost, and when the site is open.",
+  "highlight": "576 drop-off sites across all five boroughs",
+  "tech": "OpenAI embeddings, GPT-3.5 Turbo, Pandas",
+  "caption": "The 335 sites with coordinates in the real dataset. The three nearest your pointer connect, like the chatbot's top three matches.",
+  "concept": ["A chatbot that answers questions about food scrap drop-off sites in New York City. Ask where to go or what the hours are, and it replies using the city's own list of sites.", "It implements retrieval-augmented generation from first principles, with no framework and no vector database."],
+  "problem": ["Composting in New York depends on knowing which site is close, who runs it and when it is open. That information sits in a table with 576 rows, and hours vary by host and season.", "A general language model does not know these details. It will describe composting in general terms instead of naming a corner to walk to."],
+  "stack": [
+    { "group": "Language", "items": ["Python", "Jupyter"] },
+    { "group": "AI", "items": ["text-embedding-ada-002", "GPT-3.5 Turbo", "tiktoken"] },
+    { "group": "Data", "items": ["Pandas", "NumPy", "NYC drop-off site dataset"] }
+  ],
+  "architecture": {
+    "intro": "Small enough to read in one sitting, with every step of retrieval written out.",
+    "stages": [
+      { "name": "Data", "nodes": [
+        { "id": "csv", "name": "Site dataset", "tech": "576 rows", "detail": "Borough, neighborhood, location, host, months, hours and website for each site." },
+        { "id": "text", "name": "Row to sentence", "tech": "Pandas", "detail": "Combines the useful columns into one readable sentence per site, which embeds better than raw fields." } ] },
+      { "name": "Retrieval", "nodes": [
+        { "id": "embed", "name": "Embeddings", "tech": "text-embedding-ada-002", "detail": "Turns each site and each question into a vector." },
+        { "id": "sim", "name": "Cosine similarity", "tech": "NumPy", "detail": "Compares the question with every site and keeps the closest three." } ] },
+      { "name": "Generation", "nodes": [
+        { "id": "prompt", "name": "Prompt", "tech": "Context and question", "detail": "Places the three sites above the question and asks the model to say what it cannot answer." },
+        { "id": "gpt", "name": "Answer", "tech": "GPT-3.5 Turbo", "detail": "Writes a reply of up to 500 tokens based on the retrieved sites." } ] }
+    ],
+    "trace": [
+      { "node": "csv", "text": "The dataset is loaded." },
+      { "node": "text", "text": "Every row becomes a sentence describing one site." },
+      { "node": "embed", "text": "Sites and the question are embedded with the same model." },
+      { "node": "sim", "text": "The three most similar sites are selected." },
+      { "node": "prompt", "text": "Those sites are placed in the prompt." },
+      { "node": "gpt", "text": "The model answers with locations, hosts and hours." }
+    ]
+  },
+  "details": [
+    { "title": "Sentences, not fields", "body": "Each row is rewritten as a sentence with borough, address, host, season and hours, so a question in everyday words lands near the right sites." },
+    { "title": "Retrieval by hand", "body": "Similarity is a dot product divided by two norms. At 576 rows, comparing against every site is fast enough, and a vector database would add complexity without a benefit." },
+    { "title": "A built-in comparison", "body": "The chatbot can run with or without retrieval, which shows directly what the added context changes." }
+  ],
+  "results": {
+    "intro": "With retrieval, the chatbot names places and hours. Without it, the same model only speaks in general terms.",
+    "quotes": [
+      { "label": "With retrieval", "question": "Where can I drop off food scraps in NYC?", "answer": "NW West 126th Street & Adam Clayton Powell Jr Blvd in the neighborhood of Harlem (North) … open year-round, and operate 24/7." },
+      { "label": "Without retrieval", "question": "Tell me about food scrap recycling in New York City", "answer": "In New York City, food scrap recycling is an important part of the city's waste management program." }
+    ],
+    "metrics": [
+      { "value": "576", "label": "sites searchable by question" },
+      { "value": "140", "label": "neighborhoods covered" },
+      { "value": "", "label": "answer accuracy on a test set" }
+    ]
+  },
+  "media": []
+}

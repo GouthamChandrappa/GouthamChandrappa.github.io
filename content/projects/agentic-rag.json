@@ -1,0 +1,61 @@
+{
+  "slug": "agentic-rag", "name": "Agentic RAG Chatbot", "shape": "pages", "color": "#0A5A60",
+  "repo": "https://github.com/GouthamChandrappa/RAG_AGENTIC_CHATBOT", "repoNote": "",
+  "status": "Runs locally with a chat interface and a command line.",
+  "tagline": "Answers questions about your documents, then grades its own answers.",
+  "highlight": "Every answer is scored on five quality metrics",
+  "tech": "CrewAI, Qdrant, Chonkie, DeepEval, Streamlit",
+  "caption": "Three pages split into chunks. The five closest to your pointer are retrieved.",
+  "concept": ["Upload a PDF and ask questions about it. Three agents share the work: one finds the relevant passages, one writes the answer, and one evaluates the result.", "The scores are shown next to the conversation, so you can see how far to trust an answer."],
+  "problem": ["Chatbots that answer from documents can sound confident and be wrong. The usual causes are retrieving the wrong passages, or adding claims the passages do not support. A user cannot tell which has happened.", "This project makes quality visible by measuring retrieval and generation separately for each answer."],
+  "stack": [
+    { "group": "Agents", "items": ["CrewAI", "OpenAI GPT-3.5 Turbo"] },
+    { "group": "Retrieval", "items": ["Qdrant", "Sentence Transformers", "all-MiniLM-L6-v2", "Chonkie", "PyPDF2"] },
+    { "group": "Evaluation", "items": ["DeepEval", "pytest"] },
+    { "group": "Interface", "items": ["Streamlit", "Python CLI", "Docker for Qdrant"] }
+  ],
+  "architecture": {
+    "intro": "Three specialist agents run in sequence, with evaluation as a step of its own.",
+    "stages": [
+      { "name": "Interface", "nodes": [
+        { "id": "ui", "name": "Chat app", "tech": "Streamlit", "detail": "Upload, chat and live quality scores. The same pipeline can be run from the command line." } ] },
+      { "name": "Ingestion", "nodes": [
+        { "id": "chunk", "name": "Chunker", "tech": "Chonkie", "detail": "Splits by token count, or by meaning so that related sentences stay together." },
+        { "id": "embed", "name": "Embedder", "tech": "all-MiniLM-L6-v2", "detail": "Turns each chunk into a 384-dimension vector. It runs locally, so there is no cost per document." } ] },
+      { "name": "Storage", "nodes": [
+        { "id": "qdrant", "name": "Vector store", "tech": "Qdrant", "detail": "Finds chunks by cosine similarity and keeps their source details for attribution." } ] },
+      { "name": "Agents", "nodes": [
+        { "id": "retrieve", "name": "Retrieval agent", "tech": "CrewAI", "detail": "Analyzes the question, searches, and passes on the five best chunks." },
+        { "id": "generate", "name": "Generation agent", "tech": "CrewAI, GPT-3.5", "detail": "Writes an answer from those chunks and says so when they do not contain one." },
+        { "id": "evaluate", "name": "Evaluation agent", "tech": "CrewAI, DeepEval", "detail": "Scores precision, recall, relevancy and faithfulness, and suggests improvements." } ] }
+    ],
+    "trace": [
+      { "node": "ui", "text": "The user uploads a PDF." },
+      { "node": "chunk", "text": "The text is split into overlapping chunks." },
+      { "node": "embed", "text": "Each chunk becomes a vector." },
+      { "node": "qdrant", "text": "Vectors are stored with their source details." },
+      { "node": "retrieve", "text": "A question arrives. The retrieval agent finds the five closest chunks." },
+      { "node": "generate", "text": "The generation agent answers using only those chunks." },
+      { "node": "evaluate", "text": "The evaluation agent scores the answer, and the scores appear beside the chat." }
+    ]
+  },
+  "details": [
+    { "title": "Chunking", "body": "Chunks default to 1,000 tokens with a 200-token overlap, so an idea that crosses a boundary still appears whole in one of them. Semantic chunking is available for text that wanders between topics." },
+    { "title": "Two ways to run", "body": "The full CrewAI path lets agents reason about their tasks. A direct path calls the same agents without the orchestration overhead, for faster replies in the chat." },
+    { "title": "Evaluation in parallel", "body": "All five metrics run at the same time, each with a 30-second limit, so one slow check cannot hold up the rest." },
+    { "title": "Tests", "body": "31 automated tests cover chunking, retrieval and evaluation." }
+  ],
+  "results": {
+    "intro": "Sample scores by type of question, from the project report. Faithfulness holds up best. Recall drops as questions get more complex.",
+    "table": { "caption": "Sample scores, 0 to 1", "bars": true, "columns": ["Question type", "Precision", "Recall", "Context relevancy", "Answer relevancy", "Faithfulness", "Overall"], "rows": [
+      ["Factual", "0.92", "0.89", "0.94", "0.91", "0.95", "0.92"],
+      ["Conceptual", "0.85", "0.82", "0.87", "0.88", "0.92", "0.87"],
+      ["Comparative", "0.78", "0.75", "0.82", "0.84", "0.89", "0.82"],
+      ["Complex", "0.72", "0.68", "0.79", "0.81", "0.86", "0.77"] ] },
+    "metrics": [
+      { "value": "", "label": "average response time" },
+      { "value": "", "label": "documents indexed" }
+    ]
+  },
+  "media": []
+}

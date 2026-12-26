@@ -1,0 +1,70 @@
+{
+  "slug": "fabsense", "name": "FabSense", "shape": "wafer", "color": "#4A2C93",
+  "repo": "https://github.com/GouthamChandrappa/MicronFabSense", "repoNote": "",
+  "status": "Runs locally with one command. Built on public datasets.",
+  "tagline": "Predicts semiconductor yield and tool failures, then helps engineers decide what to do.",
+  "highlight": "0.87 macro-F1 across eight wafer defect types",
+  "tech": "PyTorch, XGBoost, SHAP, LangGraph, Qdrant, FastAPI",
+  "caption": "Each square is a die. Highlighted dies fail, in patterns modelled on the eight defect types the CNN classifies.",
+  "concept": ["FabSense brings three machine learning models and an AI copilot into one tool for running a chip factory. It predicts which wafers will fail, which machines are close to breaking, and what kind of defect a wafer map shows.", "When something looks wrong, the copilot investigates, finds the right playbook and recommends a fix. An engineer approves, edits or rejects it."],
+  "problem": ["Yield loss and unplanned downtime are expensive, and the evidence is scattered across sensor readings, tool logs, wafer maps and written procedures. Engineers spend hours gathering context before they can act.", "The data is also badly imbalanced. In the yield dataset only 6.6% of wafers fail, so a model that always says \"pass\" looks accurate and is useless."],
+  "stack": [
+    { "group": "Models", "items": ["XGBoost", "PyTorch", "scikit-learn", "SHAP", "Grad-CAM", "MLflow"] },
+    { "group": "Copilot", "items": ["LangGraph", "LangChain", "Qdrant", "OpenAI", "NVIDIA NIM", "sentence-transformers"] },
+    { "group": "Application", "items": ["FastAPI", "Streamlit", "Plotly", "SQLAlchemy 2", "SQLite", "Pydantic"] },
+    { "group": "Data", "items": ["SECOM", "AI4I 2020", "WM-811K"] }
+  ],
+  "architecture": {
+    "intro": "Predictions become events, events trigger an investigation, and nothing changes on the floor until an engineer signs off.",
+    "stages": [
+      { "name": "Data", "nodes": [
+        { "id": "secom", "name": "SECOM", "tech": "1,567 wafers, 590 sensors", "detail": "Real production sensor readings with pass or fail labels, at roughly 14 to 1 imbalance." },
+        { "id": "ai4i", "name": "AI4I 2020", "tech": "10,000 machine records", "detail": "Synthetic but realistic machine telemetry with a failure flag and failure modes." },
+        { "id": "wm", "name": "WM-811K", "tech": "Wafer maps", "detail": "Real wafer maps labelled with eight defect classes." } ] },
+      { "name": "Models", "nodes": [
+        { "id": "yield", "name": "Yield Sentinel", "tech": "XGBoost, SHAP", "detail": "Predicts wafer failure. The decision threshold is calibrated to a precision target, and SHAP names the sensors behind each prediction." },
+        { "id": "tool", "name": "Tool Health", "tech": "XGBoost, SHAP", "detail": "One model predicts failure, a second predicts the failure mode. Tool wear gives a conservative estimate of remaining life." },
+        { "id": "cnn", "name": "Defect CNN", "tech": "PyTorch, Grad-CAM", "detail": "Three convolution blocks on 64 by 64 maps. Grad-CAM shows where on the wafer the network is looking." } ] },
+      { "name": "Serving", "nodes": [
+        { "id": "warehouse", "name": "Warehouse", "tech": "SQLite, SQLAlchemy", "detail": "Stores lots, wafers, tools, predictions, events and every action taken." },
+        { "id": "api", "name": "API", "tech": "FastAPI", "detail": "Serves predictions, batch scoring, events and the copilot. Risky scores are turned into events here." } ] },
+      { "name": "Copilot", "nodes": [
+        { "id": "agent", "name": "Investigator", "tech": "LangGraph", "detail": "A three-step graph: gather context, retrieve playbooks, recommend. Falls back to a deterministic answer if no LLM is configured." },
+        { "id": "rag", "name": "Playbooks", "tech": "Qdrant", "detail": "Twenty corrective-action playbooks, searched by meaning. Approved fixes are added to the collection." } ] },
+      { "name": "People", "nodes": [
+        { "id": "engineer", "name": "Engineer", "tech": "Streamlit, Plotly", "detail": "Reviews the recommendation with its citations and confidence, then approves, edits or rejects it." } ] }
+    ],
+    "trace": [
+      { "node": "secom", "text": "Sensor readings for a new lot are loaded into the warehouse." },
+      { "node": "yield", "text": "Yield Sentinel scores every wafer and explains its scores with SHAP." },
+      { "node": "api", "text": "The lot's predicted fail rate crosses the limit, so an event opens." },
+      { "node": "agent", "text": "The copilot pulls the lot's history, recent trend and related tools using read-only queries." },
+      { "node": "rag", "text": "It retrieves the four closest playbooks." },
+      { "node": "engineer", "text": "The engineer sees a root cause, a recommended action, a confidence and citations, and decides." },
+      { "node": "warehouse", "text": "The decision is recorded and the event closes. An approved fix becomes a new playbook." }
+    ]
+  },
+  "details": [
+    { "title": "Metrics that respect the imbalance", "body": "Results are reported as PR-AUC and recall at 90% precision, never raw accuracy. Class weights come from the imbalance itself, in both the XGBoost models and the CNN." },
+    { "title": "Every prediction explains itself", "body": "SHAP ranks the sensors behind a yield or tool prediction. Grad-CAM overlays a heatmap on the wafer map." },
+    { "title": "Approval is stored, not held in memory", "body": "A recommendation is saved as a pending action in the database. It survives a restart, and that pending row is the approval gate." },
+    { "title": "Safe questions in plain language", "body": "Engineers can ask questions in chat and the model writes SQL. Only a single read-only SELECT is allowed. Anything else is rejected before it reaches the database." },
+    { "title": "Swappable language models", "body": "OpenAI, Azure OpenAI and NVIDIA NIM share one interface. With no key at all, the pipeline still runs, which keeps tests offline." }
+  ],
+  "results": {
+    "intro": "Held-out test results for each model, next to what guessing would score.",
+    "table": { "caption": "Model scorecard", "columns": ["Model", "Metric", "Result", "Baseline"], "rows": [
+      ["Yield Sentinel", "PR-AUC", "0.22", "0.066"],
+      ["Yield Sentinel", "Recall at 90% precision", "0.14", ""],
+      ["Tool Health", "Failure PR-AUC", "0.88", "0.034"],
+      ["Tool Health", "Failure mode macro-F1", "0.88", ""],
+      ["Defect CNN", "Macro-F1, 8 classes", "0.87", "0.20"] ] },
+    "metrics": [
+      { "value": "$299k", "label": "modelled scrap and test cost avoided in the demo scenario" },
+      { "value": "22 hours", "label": "modelled downtime avoided in the demo scenario" },
+      { "value": "", "label": "average time to investigate an event" }
+    ],
+    "note": "The cost and downtime figures come from the seeded demo with stated assumptions, such as $5,000 per scrapped wafer. They are estimates, not measured savings."
+  },
+  "media": []
+}

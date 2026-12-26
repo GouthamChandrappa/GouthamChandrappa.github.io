@@ -1,0 +1,79 @@
+{
+  "name": "Goutham Chandrappa",
+  "role": "Senior AI Engineer",
+  "location": "United States",
+  "intro": "I take AI from a business problem to a running system: fine-tuned models, retrieval, and multi-agent platforms on Azure and AWS. Currently at Permobil.",
+  "email": "chandrappagoutham52@gmail.com",
+  "github": "https://github.com/GouthamChandrappa",
+  "linkedin": "",
+  "resumeUrl": "",
+  "siteUrl": "https://gouthamchandrappa.github.io",
+  "projectOrder": ["fabsense", "complaint-classifier", "balloon-constellation", "agentic-rag", "nyc-food-scraps"],
+  "experience": [
+    {
+      "company": "Permobil",
+      "role": "Senior AI Engineer",
+      "dates": "April 2025 to present",
+      "place": "United States, remote",
+      "summary": "Technical lead for AI across Permobil and its subsidiaries in EMEA, APAC and the Americas. I work directly with the CTO, CEO, CFO and VPs, and lead a five-person cross-functional team from solution design through Azure infrastructure, RBAC, CI/CD, monitoring and deployment.",
+      "projects": [
+        { "title": "Complaint determination", "text": "Fine-tuned DeBERTa-v3-base with focal loss and class re-weighting. Runs on Azure Container Apps with KEDA autoscaling and CI/CD-driven MLOps pipelines.", "result": "97% recall, 99% PR-AUC, 4 hours a day of manual review saved" },
+        { "title": "Production RAG", "text": "Hybrid retrieval with Azure AI Search and OpenAI embeddings, fed by Azure Functions ingestion pipelines and defined in Bicep.", "result": "20+ hours a week less file lookup" },
+        { "title": "Multi-agent reporting platform", "text": "Microsoft Agent Framework, A2A, FastAPI, React and TypeScript, Azure Functions and Cosmos DB.", "result": "Weekly executive reporting and quality insights automated for 10 wheelchair models" },
+        { "title": "Demand forecasting", "text": "Ensemble of XGBoost, LightGBM, a custom CNN and Croston's method behind FastAPI and React.", "result": "28.1% WAPE across 17 wheelchair models, against $10M+ in recurring excess-parts purchases" }
+      ]
+    },
+    {
+      "company": "Void Robotics",
+      "role": "Machine Learning Engineer, Generative AI",
+      "dates": "January 2024 to March 2025",
+      "place": "United States, remote",
+      "summary": "",
+      "projects": [
+        { "title": "Text-to-SQL over vehicle telemetry", "text": "Four LangGraph agents for schema, retrieval, generation and validation. Defog Llama-3-SQLCoder-8B, QLoRA fine-tuned on a synthetic robotics query corpus and served with vLLM on Azure ML. Langfuse tracing, NeMo Guardrails and sqlglot-enforced read-only execution over Synapse.", "result": "5TB+ of telemetry opened to technicians, time to insight cut from hours to minutes" },
+        { "title": "On-device perception", "text": "MobileNetV3-SSD detector for obstacles and waypoint signs on a Jetson Orin Nano with ZED stereo. TensorRT INT8 quantization, shipped over the air through Azure IoT Hub.", "result": "28 FPS at 87% mAP, 35% lower latency" }
+      ]
+    },
+    {
+      "company": "ASU Admission Services",
+      "role": "Applied Machine Learning Engineer",
+      "dates": "September 2022 to January 2024",
+      "place": "United States",
+      "summary": "",
+      "projects": [
+        { "title": "Document intelligence", "text": "End-to-end pipeline for 12 document types using AWS Textract and fine-tuned BERT models.", "result": "92% extraction accuracy, 750 hours a month less data entry" },
+        { "title": "First-year GPA prediction", "text": "XGBoost and neural network ensemble on 45+ engineered features.", "result": "85% accuracy, $750,000 a year in cost reduction" }
+      ]
+    },
+    {
+      "company": "YoLab",
+      "role": "Machine Learning Engineer",
+      "dates": "September 2021 to August 2022",
+      "place": "India",
+      "summary": "",
+      "projects": [
+        { "title": "Detection and tracking", "text": "YOLOv4 on Intel RealSense D456 with precise camera calibration, then MediaPipe integrated with Kalman filters.", "result": "29% fewer tracking errors, 15% fewer false positives, 40% better tracking accuracy" }
+      ]
+    }
+  ],
+  "education": [
+    { "school": "Arizona State University", "degree": "MSc, Robotics and Artificial Intelligence", "detail": "Linear Algebra, Perception in Robotics, Embedded Machine Learning, Business and Entrepreneurship" },
+    { "school": "Ramaiah Institute of Technology", "degree": "Bachelor of Engineering", "detail": "Distributed Systems, Artificial Intelligence, Robotics, Data Structures and Algorithms, Operations Research" },
+    { "school": "Udacity", "degree": "Nanodegrees", "detail": "Generative AI, Machine Learning on Azure, AI Product Management" }
+  ],
+  "awards": [
+    { "title": "President's Club, Permobil", "detail": "Best Performer for FY 25–26, recognizing the top 1% of the organization." },
+    { "title": "Best AI Innovation, ASU Admission Services", "detail": "FY 22–23, with a $10,000 grant." },
+    { "title": "Hackathon lead", "detail": "Ran internal vibe coding hackathons and upskilled leadership on rapid prototyping tools." }
+  ],
+  "skills": [
+    { "group": "Languages", "items": ["Python", "C/C++", "SQL", "TypeScript", "HTML/CSS"] },
+    { "group": "ML and AI", "items": ["PyTorch", "TensorFlow", "Keras", "Hugging Face", "OpenCV", "LangChain", "LangGraph", "LlamaIndex", "CrewAI"] },
+    { "group": "Backend and data", "items": ["FastAPI", "Node.js", "React", "Cassandra", "Qdrant", "ChromaDB"] },
+    { "group": "DevOps and MLOps", "items": ["Docker", "Kubernetes", "MLflow", "Weights & Biases", "Bicep", "Terraform", "GitHub Actions", "Azure DevOps"] },
+    { "group": "Azure", "items": ["Cosmos DB", "Blob Storage", "Container Apps", "Azure ML", "OpenAI Service", "AI Search", "Functions"] },
+    { "group": "AWS", "items": ["S3", "SageMaker", "Lambda", "Textract", "Glue", "EC2", "Bedrock"] },
+    { "group": "Hardware", "items": ["Jetson Orin Nano", "ZED camera", "Arduino Nano 33 BLE Sense", "Raspberry Pi 4"] },
+    { "group": "Product", "items": ["PRDs", "Roadmapping", "OKRs", "Stakeholder communication", "Jira", "Azure Boards"] }
+  ]
+}

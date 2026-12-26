@@ -1,0 +1,61 @@
+{
+  "slug": "complaint-classifier", "name": "Complaint Classifier", "shape": "swarm", "color": "#8C1D4C",
+  "repo": "https://github.com/GouthamChandrappa/BERT-COMPLAINT-CLASSIFIER", "repoNote": "",
+  "status": "Containerized and deployed on Azure Container Apps.",
+  "tagline": "Reads customer service notes and flags the ones that are really complaints.",
+  "highlight": "100 to 200 ms per document on CPU, for about $20 to $30 a month",
+  "tech": "BERT, PyTorch, FastAPI, Streamlit, Docker, Azure",
+  "caption": "Illustrative confidence scores. Move left and right to shift the decision threshold.",
+  "concept": ["Upload a spreadsheet of customer service notes and get it back with every row marked as complaint or not, with a confidence score. The model is BERT, fine-tuned for this one decision.", "It is packaged as a service that shuts down to zero when nobody is using it."],
+  "problem": ["Customer service teams write thousands of free-text notes. Some are complaints that need follow-up, and they are not always worded that way. Reading each one by hand is slow, and different people make different calls.", "Keyword rules miss complaints that are phrased politely. The task needs a model that reads the whole note in context."],
+  "stack": [
+    { "group": "Model", "items": ["bert-base-uncased", "PyTorch", "Hugging Face Transformers", "scikit-learn"] },
+    { "group": "Application", "items": ["Streamlit", "FastAPI", "Pandas", "Plotly", "XlsxWriter"] },
+    { "group": "Platform", "items": ["Docker", "Azure Container Apps", "Azure Container Registry", "Blob Storage", "Log Analytics", "KEDA"] }
+  ],
+  "architecture": {
+    "intro": "Model weights live outside the image, so a retrained model can ship without rebuilding the container.",
+    "stages": [
+      { "name": "Input", "nodes": [
+        { "id": "file", "name": "Spreadsheet", "tech": "CSV or Excel", "detail": "The user uploads a file and picks which column holds the text." } ] },
+      { "name": "Application", "nodes": [
+        { "id": "ui", "name": "Dashboard", "tech": "Streamlit", "detail": "Password-protected interface for upload, charts and export." },
+        { "id": "api", "name": "Service API", "tech": "FastAPI", "detail": "The same workflow for other applications: upload, analyze, download, plus health and status endpoints." } ] },
+      { "name": "Inference", "nodes": [
+        { "id": "tok", "name": "Tokenizer", "tech": "WordPiece", "detail": "Turns each note into tokens, padded or cut to a fixed length." },
+        { "id": "bert", "name": "Fine-tuned BERT", "tech": "PyTorch on CPU", "detail": "Returns a label and a confidence between 0 and 1. Runs in a worker thread so the API stays responsive." } ] },
+      { "name": "Azure", "nodes": [
+        { "id": "blob", "name": "Model store", "tech": "Blob Storage", "detail": "Holds the weights and tokenizer. The container downloads and checks them at startup, then keeps a local copy." },
+        { "id": "aca", "name": "Hosting", "tech": "Container Apps", "detail": "Scales between 0 and 2 replicas. Images come from a private registry and logs go to Log Analytics." } ] },
+      { "name": "Output", "nodes": [
+        { "id": "excel", "name": "Excel report", "tech": "XlsxWriter", "detail": "The original rows with labels and confidence, plus a summary sheet." } ] }
+    ],
+    "trace": [
+      { "node": "aca", "text": "A request arrives and Container Apps starts a replica if none is running." },
+      { "node": "blob", "text": "The replica downloads the model weights and verifies that every file is present." },
+      { "node": "file", "text": "The user uploads a spreadsheet and picks the text column." },
+      { "node": "ui", "text": "The dashboard reads the rows and sends them for classification." },
+      { "node": "tok", "text": "Each note is split into tokens." },
+      { "node": "bert", "text": "BERT scores each note and returns a label with a confidence." },
+      { "node": "excel", "text": "The results are charted and exported as an Excel report." }
+    ]
+  },
+  "details": [
+    { "title": "Training", "body": "bert-base-uncased with a two-class head, a maximum of 256 tokens, AdamW at a learning rate of 2e-5, three epochs and a batch size of 8. The 80/20 split is stratified so both classes keep their proportions." },
+    { "title": "Loading the model", "body": "Startup looks for a complete local copy first and only then downloads from Blob Storage. Missing or empty files are caught before the model loads." },
+    { "title": "Scaling to zero", "body": "With no traffic there are no replicas and almost no cost. The trade-off is a cold start of 45 to 60 seconds, against 5 to 10 seconds when the model is already cached." },
+    { "title": "Handling customer data", "body": "Notes are processed in memory and not kept, and the logs contain no customer text." }
+  ],
+  "results": {
+    "intro": "Operating figures from the deployment report.",
+    "metrics": [
+      { "value": "100–200 ms", "label": "inference per document on one vCPU" },
+      { "value": "$20–30", "label": "estimated monthly cost at the documented usage" },
+      { "value": "5–10 s", "label": "warm start, against 45 to 60 s cold" },
+      { "value": "", "label": "recall on the held-out set" },
+      { "value": "", "label": "precision on the held-out set" },
+      { "value": "", "label": "PR-AUC on the held-out set" }
+    ]
+  },
+  "media": []
+}
